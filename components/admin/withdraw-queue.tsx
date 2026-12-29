@@ -111,7 +111,7 @@ export default function AdminWithdrawQueue() {
       <Card className="space-y-4">
         <CardHeader>
           <CardTitle>Antrean Withdraw</CardTitle>
-          <CardDescription>Kelola pengajuan penarikan affiliate yang berstatus Pending.</CardDescription>
+          <CardDescription>Kelola pengajuan penarikan partner TokoPanel yang berstatus Pending.</CardDescription>
         </CardHeader>
         <CardContent>
           {loading ? (
@@ -126,7 +126,7 @@ export default function AdminWithdrawQueue() {
                   <div key={requestId} className="rounded-xl border border-border bg-background p-4 shadow-sm space-y-4">
                     <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
                       <div>
-                        <p className="font-semibold text-base">{p.affiliateId}</p>
+                        <p className="font-semibold text-base">Partner TokoPanel</p>
                         <p className="text-sm text-muted-foreground">{getAffiliateWithdrawMethodLabel(p.method)} • {p.accountNumber} • {p.accountName}</p>
                       </div>
                       <div className="text-xs text-muted-foreground bg-muted px-2.5 py-1 rounded-md self-start md:self-center">

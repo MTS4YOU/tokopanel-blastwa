@@ -6,7 +6,7 @@ import { plans } from "@/data/plans"
 import { createPanel } from "./create-panel"
 import { appConfig } from "@/data/config"
 import { markVoucherAsUsed } from "./voucher-actions"
-import { recordReferralOrder } from "./referral-tracking"
+import { recordPartnerCommission } from "@/lib/affiliate-partner"
 import clientPromise from "@/lib/mongodb"
 import { sendTelegramTestimonial } from "@/lib/telegram-service"
 
@@ -26,6 +26,10 @@ export async function checkPaymentStatus(transactionId: string) {
     }
 
     if (payment.status === "completed") {
+      const commissionResult = await recordPartnerCommission(transactionId)
+      if (!commissionResult.success && commissionResult.error !== "Akun partner TokoPanel belum dikonfigurasi") {
+        console.error("Partner commission reconciliation failed:", commissionResult.error)
+      }
       return {
         success: true,
         status: "completed",
@@ -68,6 +72,10 @@ export async function checkPaymentStatus(transactionId: string) {
         panelServerIds: target.panelServerIds,
         expiresAt,
       })
+      const commissionResult = await recordPartnerCommission(transactionId)
+      if (!commissionResult.success) {
+        console.error("Partner commission recording failed:", commissionResult.error)
+      }
       const renewalPlan = plans.find((item) => item.id === payment.planId)
       if (renewalPlan) {
         sendTelegramTestimonial(payment.transactionId, `${renewalPlan.name} - Perpanjangan`, payment.total || payment.amount, payment.email, 1, payment.username, payment.total || payment.amount, payment.renewalDays || 30, new Date().toISOString()).catch(console.error)
@@ -153,23 +161,6 @@ export async function checkPaymentStatus(transactionId: string) {
         }
       }
 
-      // Record referral order if customer came from referral link
-      if (payment.referralCode) {
-        const referralResult = await recordReferralOrder(
-          payment.referralCode,
-          transactionId,
-          payment.username,
-          payment.planId,
-          payment.total || payment.amount
-        )
-        if (referralResult.success) {
-          console.log(`Referral commission recorded: Rp ${referralResult.commission} for affiliate ${referralResult.affiliateId}`)
-        } else {
-          console.warn(`Warning: Gagal merecord referral order: ${referralResult.error}`)
-          // Continue anyway, don't fail the payment completion
-        }
-      }
-
       const panelDetails = {
         username: payment.username,
         password: panelResult.password,
@@ -186,6 +177,10 @@ const expiresAt = new Date(Date.now() + ms).toISOString()
         panelServerIds: panelResult.serverIds,
         expiresAt,
       })
+      const commissionResult = await recordPartnerCommission(transactionId)
+      if (!commissionResult.success) {
+        console.error("Partner commission recording failed:", commissionResult.error)
+      }
       revalidatePath(`/invoice/${transactionId}`)
 
       return {

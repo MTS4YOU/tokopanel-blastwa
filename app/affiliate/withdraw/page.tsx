@@ -5,6 +5,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import AffiliateNav from "@/components/affiliate/affiliate-nav"
 import WithdrawForm from "@/components/affiliate/withdraw-form"
 import { getAffiliateMinWithdraw, getCollections } from "@/lib/affiliate"
+import { getPartnerProfile, isPartnerUser } from "@/lib/affiliate-partner"
 import { formatDate, formatRupiah } from "@/lib/utils"
 import { Wallet, Clock3 } from "lucide-react"
 import { getAffiliateWithdrawMethodLabel } from "@/lib/affiliate-withdraw-methods"
@@ -14,19 +15,16 @@ export const dynamic = "force-dynamic"
 export default async function AffiliateWithdrawPage() {
   const cookieStore = await cookies()
   const affiliateUser = cookieStore.get("affiliate_user")?.value
-  if (!affiliateUser) redirect("/affiliate/login")
+  if (!await isPartnerUser(affiliateUser)) redirect("/affiliate/login")
 
-  const { affiliateProfiles, withdrawalRequests } = await getCollections()
-  const affiliate = await affiliateProfiles.findOne({ userId: affiliateUser })
-  if (!affiliate) redirect("/affiliate/register")
-  if (affiliate.status !== "active") redirect("/affiliate/login?status=verification-required")
+  const { withdrawalRequests } = await getCollections()
+  const affiliate = await getPartnerProfile()
+  if (!affiliate) redirect("/affiliate/login")
 
   const [withdrawals, minWithdraw] = await Promise.all([
-    withdrawalRequests.find({ affiliateId: affiliateUser }).sort({ createdAt: -1 }).toArray(),
+    withdrawalRequests.find({ affiliateId: affiliate.userId }).sort({ createdAt: -1 }).toArray(),
     getAffiliateMinWithdraw(),
   ])
-
-  const payoutMethod = getAffiliateWithdrawMethodLabel(affiliate.withdrawMethod)
 
   return (
     <div className="min-h-screen bg-[radial-gradient(circle_at_top_left,_rgba(20,184,166,0.1),_transparent_35%),linear-gradient(135deg,_#050505_0%,_#111827_100%)] px-4 py-6 text-slate-50 md:px-8 md:py-10">
@@ -35,7 +33,7 @@ export default async function AffiliateWithdrawPage() {
 
         <div>
           <h1 className="text-3xl font-semibold">Penarikan Saldo</h1>
-          <p className="mt-2 text-slate-400">Ajukan penarikan komisi affiliate ke rekening terdaftar.</p>
+          <p className="mt-2 text-slate-400">Ajukan penarikan komisi ke rekening atau e-wallet pilihan Anda.</p>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
@@ -64,9 +62,6 @@ export default async function AffiliateWithdrawPage() {
         </div>
 
         <WithdrawForm
-          withdrawMethod={payoutMethod}
-          accountNumber={affiliate.accountNumber || ""}
-          accountName={affiliate.accountName || ""}
           balance={affiliate.wallet?.balance ?? 0}
           minWithdraw={minWithdraw}
         />
@@ -83,7 +78,7 @@ export default async function AffiliateWithdrawPage() {
                   <TableHead className="text-slate-300">Jumlah</TableHead>
                   <TableHead className="text-slate-300">Metode</TableHead>
                   <TableHead className="text-slate-300">Status</TableHead>
-                  <TableHead className="text-slate-300">Referensi</TableHead>
+                  <TableHead className="text-slate-300">Tujuan penarikan</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -103,7 +98,7 @@ export default async function AffiliateWithdrawPage() {
                         {withdraw.status === "approved" ? "Disetujui" : withdraw.status === "rejected" ? "Ditolak" : "Pending"}
                       </span>
                     </TableCell>
-                    <TableCell className="text-slate-300">{withdraw.txId || "-"}</TableCell>
+                    <TableCell className="text-slate-300">{withdraw.accountNumber} • {withdraw.accountName}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>
