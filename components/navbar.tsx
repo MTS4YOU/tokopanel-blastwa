@@ -8,10 +8,12 @@ import { ShoppingCart, History, FileText, Home, Users, ShieldCheck, MonitorPlay,
 import { cn } from "@/lib/utils"
 import { motion } from "framer-motion"
 import { appConfig } from "@/data/config"
+import { usePathname } from "next/navigation"
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const pathname = usePathname()
 
   useEffect(() => {
     const handleScroll = () => {
@@ -34,7 +36,7 @@ export default function Navbar() {
     <motion.path
       fill="transparent"
       strokeWidth="2"
-      stroke={scrolled ? "rgb(239, 68, 68)" : "white"}
+      stroke={scrolled ? "#a99cff" : "white"}
       strokeLinecap="round"
       {...props}
     />
@@ -44,31 +46,32 @@ export default function Navbar() {
     <nav
       className={cn(
         "fixed top-0 left-0 right-0 z-50 transition-all duration-300 py-4 px-6",
-        scrolled ? "bg-dark-400/80 backdrop-blur-md shadow-md border-b border-dark-300" : "bg-transparent",
+        "border-b border-white/[0.07] bg-[#090d18]/75 backdrop-blur-2xl",
+        scrolled ? "py-3 shadow-[0_12px_40px_rgba(0,0,0,0.3)]" : "py-4",
       )}
     >
       <div className="max-w-6xl mx-auto flex justify-between items-center">
         <Link href="/" className="flex items-center space-x-2">
-          <ShoppingCart className={cn("w-8 h-8", scrolled ? "text-red-500" : "text-white")} />
-          <span className={cn("text-xl font-bold transition-colors", scrolled ? "text-red-500" : "text-white")}>
+          <ShoppingCart className="h-7 w-7 text-violet-300" />
+          <span className="text-lg font-bold tracking-tight text-white">
             {appConfig.nameHost}
           </span>
         </Link>
 
         <div className="hidden md:flex items-center space-x-8">
-          <NavLink href="/" label="Home" scrolled={scrolled} icon={<Home className="w-4 h-4 mr-1" />} />
-          <NavLink href="/history" label="Riwayat" scrolled={scrolled} icon={<History className="w-4 h-4 mr-1" />} />
-          <NavLink href="/garansi" label="Garansi" scrolled={scrolled} icon={<ShieldCheck className="w-4 h-4 mr-1" />} />
-          <NavLink href="/perpanjang" label="Perpanjang" scrolled={scrolled} icon={<Clock3 className="w-4 h-4 mr-1" />} />
+          <NavLink href="/" label="Home" scrolled={scrolled} active={pathname === "/"} icon={<Home className="w-4 h-4 mr-1" />} />
+          <NavLink href="/history" label="Riwayat" scrolled={scrolled} active={pathname.startsWith("/history")} icon={<History className="w-4 h-4 mr-1" />} />
+          <NavLink href="/garansi" label="Garansi" scrolled={scrolled} active={pathname.startsWith("/garansi")} icon={<ShieldCheck className="w-4 h-4 mr-1" />} />
+          <NavLink href="/perpanjang" label="Perpanjang" scrolled={scrolled} active={pathname.startsWith("/perpanjang")} icon={<Clock3 className="w-4 h-4 mr-1" />} />
           {/*<NavLink href="/beli-adp" label="Join Admin Panel" scrolled={scrolled} icon={<FileText className="w-4 h-4 mr-1" />} />*/}
-          <NavLink href="/affiliate" label="Affiliate Partner" scrolled={scrolled} icon={<TrendingUp className="w-4 h-4 mr-1" />} />
+          <NavLink href="/affiliate" label="Affiliate Partner" scrolled={scrolled} active={pathname.startsWith("/affiliate")} icon={<TrendingUp className="w-4 h-4 mr-1" />} />
           <NavLink href={appConfig.LinkTutorial} label="Tutorial" scrolled={scrolled} icon={<MonitorPlay className="w-4 h-4 mr-1" />} external />
         </div>
 
         <button
           className={cn(
             "md:hidden focus:outline-none transition-colors z-50",
-            scrolled ? "text-red-500" : "text-white",
+            "text-violet-200",
           )}
           onClick={toggleMenu}
         >
@@ -123,7 +126,7 @@ export default function Navbar() {
             },
           },
         }}
-        className="md:hidden absolute top-full left-0 right-0 bg-dark-400 shadow-lg border-t border-dark-300 overflow-hidden"
+        className="md:hidden absolute top-full left-0 right-0 overflow-hidden border-b border-white/10 bg-[#0b1020]/95 shadow-2xl backdrop-blur-2xl"
       >
         <div className="flex flex-col p-4 space-y-3">
           <MobileNavLink
@@ -179,12 +182,14 @@ function NavLink({
   href,
   label,
   scrolled,
+  active = false,
   external = false,
   icon,
 }: {
   href: string
   label: string
   scrolled: boolean
+  active?: boolean
   external?: boolean
   icon?: React.ReactNode
 }) {
@@ -195,8 +200,8 @@ function NavLink({
         target="_blank"
         rel="noopener noreferrer"
         className={cn(
-          "font-medium transition-colors flex items-center",
-          scrolled ? "text-gray-300 hover:text-red-400" : "text-gray-300 hover:text-red-400",
+          "flex items-center rounded-full px-2.5 py-2 text-sm font-medium transition-all",
+          active ? "text-violet-200" : "text-slate-300 hover:text-white",
         )}
       >
         {icon && icon}
@@ -209,8 +214,8 @@ function NavLink({
     <Link
       href={href}
       className={cn(
-        "font-medium transition-colors flex items-center",
-        scrolled ? "text-gray-300 hover:text-red-400" : "text-gray-300 hover:text-red-400",
+        "flex items-center rounded-full px-2.5 py-2 text-sm font-medium transition-all hover:bg-white/[0.04]",
+        active ? "bg-violet-400/10 text-violet-200" : "text-slate-300 hover:text-white",
       )}
     >
       {icon && icon}
@@ -238,7 +243,7 @@ function MobileNavLink({
         href={href}
         target="_blank"
         rel="noopener noreferrer"
-        className="text-gray-300 font-medium py-2 hover:text-red-400 flex items-center"
+        className="flex items-center rounded-xl px-3 py-3 font-medium text-slate-300 transition-colors hover:bg-white/[0.05] hover:text-violet-200"
         onClick={onClick}
       >
         {icon && icon}
@@ -248,7 +253,7 @@ function MobileNavLink({
   }
 
   return (
-    <Link href={href} className="text-gray-300 font-medium py-2 hover:text-red-400 flex items-center" onClick={onClick}>
+    <Link href={href} className="flex items-center rounded-xl px-3 py-3 font-medium text-slate-300 transition-colors hover:bg-white/[0.05] hover:text-violet-200" onClick={onClick}>
       {icon && icon}
       {label}
     </Link>

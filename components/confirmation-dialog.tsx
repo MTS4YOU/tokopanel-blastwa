@@ -85,7 +85,7 @@ export function ConfirmationDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md bg-dark-400 border-dark-300 text-white max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-h-[90vh] overflow-y-auto border-white/10 bg-slate-950/90 text-white shadow-2xl backdrop-blur-2xl sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="text-xl text-red-400">Konfirmasi Pembelian</DialogTitle>
           <DialogDescription className="text-gray-400">

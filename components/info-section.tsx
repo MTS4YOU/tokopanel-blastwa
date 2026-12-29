@@ -100,10 +100,10 @@ function FeatureCard({ icon, title, description, delay }: FeatureCardProps) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: false, amount: 0.3 }}
       transition={{ duration: 0.5, delay }}
-      className="bg-dark-400 rounded-lg p-6 border border-dark-300 shadow-lg hover:shadow-xl transition-all duration-300 hover:border-red-500/30"
+      className="glass-panel rounded-2xl p-6 transition-all duration-300 hover:-translate-y-1 hover:border-violet-300/25"
     >
       <div className="flex items-center mb-4">
-        <div className="p-3 bg-dark-500 rounded-full mr-4">{icon}</div>
+        <div className="mr-4 rounded-2xl border border-violet-300/10 bg-violet-300/[0.07] p-3">{icon}</div>
         <h3 className="text-xl font-semibold text-white">{title}</h3>
       </div>
       <p className="text-gray-300">{description}</p>

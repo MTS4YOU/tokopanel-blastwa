@@ -20,7 +20,7 @@ const config = {
     },
     extend: {
       fontFamily: {
-        sans: ["Poppins", "sans-serif"],
+        sans: ["Manrope", "Inter", "ui-sans-serif", "system-ui", "sans-serif"],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -70,15 +70,15 @@ const config = {
           950: "#7D0A0A",
         },
         dark: {
-          100: "#2D3748",
-          200: "#283141",
-          300: "#1E293B",
-          400: "#1A202C",
-          500: "#171923",
-          600: "#0F131A",
-          700: "#0A0D14",
-          800: "#06080F",
-          900: "#030405",
+          100: "#273047",
+          200: "#202941",
+          300: "#192238",
+          400: "#111a2d",
+          500: "#0d1424",
+          600: "#0b1120",
+          700: "#090e1a",
+          800: "#080b14",
+          900: "#06080f",
         },
       },
       borderRadius: {
@@ -119,6 +119,10 @@ const config = {
         "slide-up": "slide-up 0.5s ease-out",
         float: "float 6s ease-in-out infinite",
         pulse: "pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite",
+      },
+      boxShadow: {
+        glass: "0 18px 55px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.035)",
+        glow: "0 0 34px rgba(139, 124, 255, 0.2)",
       },
     },
   },
