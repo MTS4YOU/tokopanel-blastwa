@@ -69,7 +69,7 @@ export const appConfig = {
   },
   mongodb: {
     uri: process.env.MONGODB_URL, // url mongo mu
-dbName: "Congor",
+dbName: "Blast",
   },
   socialMedia: {
     whatsapp: "https://wa.me/6289513452028",
