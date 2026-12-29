@@ -63,8 +63,8 @@ export default function Navbar() {
           <NavLink href="/history" label="Riwayat" scrolled={scrolled} active={pathname.startsWith("/history")} icon={<History className="w-4 h-4 mr-1" />} />
           <NavLink href="/garansi" label="Garansi" scrolled={scrolled} active={pathname.startsWith("/garansi")} icon={<ShieldCheck className="w-4 h-4 mr-1" />} />
           <NavLink href="/perpanjang" label="Perpanjang" scrolled={scrolled} active={pathname.startsWith("/perpanjang")} icon={<Clock3 className="w-4 h-4 mr-1" />} />
-          {/*<NavLink href="/beli-adp" label="Join Admin Panel" scrolled={scrolled} icon={<FileText className="w-4 h-4 mr-1" />} />*/}
-          <NavLink href="/affiliate" label="Affiliate Partner" scrolled={scrolled} active={pathname.startsWith("/affiliate")} icon={<TrendingUp className="w-4 h-4 mr-1" />} />
+          {/*<NavLink href="/beli-adp" label="Join Admin Panel" scrolled={scrolled} icon={<FileText className="w-4 h-4 mr-1" />} />
+          <NavLink href="/affiliate" label="Affiliate Partner" scrolled={scrolled} active={pathname.startsWith("/affiliate")} icon={<TrendingUp className="w-4 h-4 mr-1" />} />*/}
           <NavLink href={appConfig.LinkTutorial} label="Tutorial" scrolled={scrolled} icon={<MonitorPlay className="w-4 h-4 mr-1" />} external />
         </div>
 
@@ -158,13 +158,13 @@ export default function Navbar() {
             label="Join Admin Panel"
             onClick={() => setIsOpen(false)}
             icon={<FileText className="w-4 h-4 mr-2" />}
-          />*/}
+          />
           <MobileNavLink
             href="/affiliate"
             label="Affiliate Partner"
             onClick={() => setIsOpen(false)}
             icon={<TrendingUp className="w-4 h-4 mr-2" />}
-          />
+          />*/}
           <MobileNavLink
             href={appConfig.LinkTutorial}
             label="Tutorial"
