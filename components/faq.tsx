@@ -62,9 +62,9 @@ function FAQItem({
 
   return (
     <div
-      className={`bg-dark-400 border ${
-        isOpen ? "border-red-500/50" : "border-dark-300"
-      } rounded-xl p-4 transition-all duration-300`}
+      className={`glass-panel rounded-2xl border p-4 transition-all duration-300 ${
+        isOpen ? "border-violet-300/35 shadow-glow" : "border-white/[0.07]"
+      }`}
     >
       <button
         onClick={() => toggleFAQ(index)}
@@ -73,7 +73,7 @@ function FAQItem({
         {faq.question}
         <ChevronDown
           className={`w-5 h-5 transform transition-transform duration-200 ${
-            isOpen ? "rotate-180 text-red-500" : ""
+            isOpen ? "rotate-180 text-violet-300" : ""
           }`}
         />
       </button>

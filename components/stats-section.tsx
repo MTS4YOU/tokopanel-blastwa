@@ -104,10 +104,10 @@ function StatCard({ icon, title, value, delay }: StatCardProps) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: false, amount: 0.3 }}
       transition={{ duration: 0.5, delay }}
-      className="bg-dark-400 rounded-lg p-6 border border-dark-300 shadow-xl hover:shadow-2xl transition-all duration-300 hover:border-red-500/30"
+      className="glass-panel rounded-2xl p-6 transition-all duration-300 hover:-translate-y-1 hover:border-violet-300/25"
     >
       <div className="flex items-center justify-center mb-4">
-        <div className="p-3 bg-dark-500 rounded-full">{icon}</div>
+        <div className="rounded-2xl border border-violet-300/10 bg-violet-300/[0.07] p-3">{icon}</div>
       </div>
       <h3 className="text-xl font-semibold text-center text-white mb-2">{title}</h3>
       <p className="text-3xl font-bold text-center text-red-500">{count}</p>

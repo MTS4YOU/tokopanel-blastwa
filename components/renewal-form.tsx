@@ -41,8 +41,8 @@ export function RenewalForm() {
   }
 
   return (
-    <Card className="border-dark-300 bg-dark-400 shadow-2xl">
-      <div className="h-3 bg-gradient-to-r from-red-600 to-red-800" />
+    <Card className="glass-panel border-white/10 shadow-2xl">
+      <div className="h-1 bg-gradient-to-r from-violet-400 via-indigo-400 to-sky-300" />
       <CardContent className="p-6 sm:p-8">
         <div className="mb-8">
           <p className="mb-2 text-sm font-medium uppercase tracking-[0.2em] text-red-400">Panel renewal</p>
