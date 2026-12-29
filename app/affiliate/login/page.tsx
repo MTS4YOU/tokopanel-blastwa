@@ -44,10 +44,10 @@ export default function AffiliateLoginPage() {
         <div className="max-w-xl space-y-6 rounded-3xl border border-white/10 bg-zinc-950/70 p-8 shadow-2xl backdrop-blur-xl">
           <div className="inline-flex items-center gap-2 rounded-full border border-teal-400/30 bg-teal-500/10 px-3 py-1 text-sm text-teal-200">
             <Sparkles className="h-4 w-4" />
-            Dashboard Login Affiliate
+            Login Affiliate Partner
           </div>
           <div className="space-y-3">
-            <h1 className="text-4xl font-semibold leading-tight">Masuk ke akun affiliate Anda</h1>
+            <h1 className="text-4xl font-semibold leading-tight">Masuk ke dashboard partner TokoPanel</h1>
             <p className="text-sm text-slate-300 sm:text-base">
               Pantau komisi, transaksi, dan penarikan dari satu dashboard yang cepat dan nyaman.
             </p>
@@ -57,14 +57,14 @@ export default function AffiliateLoginPage() {
               <BadgeCheck className="h-4 w-4" />
               Akses cepat ke laporan dan saldo
             </div>
-            <p className="text-sky-50/80">Nikmati pengalaman login yang aman dan modern untuk mitra affiliate kami.</p>
+            <p className="text-sky-50/80">Akses laporan transaksi, wallet komisi, dan penarikan partner.</p>
           </div>
         </div>
 
         <Card className="w-full max-w-md border-white/10 bg-zinc-950/90 shadow-2xl shadow-black/50 backdrop-blur-xl">
           <CardHeader className="space-y-2">
-            <CardTitle className="text-2xl">Login Affiliate</CardTitle>
-            <CardDescription className="text-slate-300">Masuk menggunakan email dan nomor telepon terdaftar.</CardDescription>
+            <CardTitle className="text-2xl">Login Partner</CardTitle>
+            <CardDescription className="text-slate-300">Gunakan email dan nomor telepon partner yang telah disiapkan admin.</CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-4">

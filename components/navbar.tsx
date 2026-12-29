@@ -61,7 +61,7 @@ export default function Navbar() {
           <NavLink href="/garansi" label="Garansi" scrolled={scrolled} icon={<ShieldCheck className="w-4 h-4 mr-1" />} />
           <NavLink href="/perpanjang" label="Perpanjang" scrolled={scrolled} icon={<Clock3 className="w-4 h-4 mr-1" />} />
           {/*<NavLink href="/beli-adp" label="Join Admin Panel" scrolled={scrolled} icon={<FileText className="w-4 h-4 mr-1" />} />*/}
-          <NavLink href="/affiliate" label="Menjadi Affiliate" scrolled={scrolled} icon={<TrendingUp className="w-4 h-4 mr-1" />} />
+          <NavLink href="/affiliate" label="Affiliate Partner" scrolled={scrolled} icon={<TrendingUp className="w-4 h-4 mr-1" />} />
           <NavLink href={appConfig.LinkTutorial} label="Tutorial" scrolled={scrolled} icon={<MonitorPlay className="w-4 h-4 mr-1" />} external />
         </div>
 
@@ -158,7 +158,7 @@ export default function Navbar() {
           />*/}
           <MobileNavLink
             href="/affiliate"
-            label="Menjadi Affiliate"
+            label="Affiliate Partner"
             onClick={() => setIsOpen(false)}
             icon={<TrendingUp className="w-4 h-4 mr-2" />}
           />

@@ -20,7 +20,6 @@ import { AdvancedSettingsBottomSheet } from "./bottom-sheets"
 import { Pterodactyl, EggOption } from "@/lib/pterodactyl"
 import { VoucherInput } from "./voucher-input"
 import type { DiscountType } from "@/app/actions/voucher-actions"
-import { getReferralCode } from "@/lib/referral-helper"
 
 export default function PanelForm() {
   const [username, setUsername] = useState("")
@@ -260,8 +259,6 @@ export default function PanelForm() {
     setIsLoading(true)
 
     try {
-      const referralCode = getReferralCode()
-      
       const result = await createPayment({
         planId: selectedPlan,
         username,
@@ -272,7 +269,6 @@ export default function PanelForm() {
         voucherCode: appliedVoucher?.code, // Pass voucher code if applied
         quantity: quantity,
         durationDays: selectedDurationDays,
-        referralCode: referralCode || undefined, // Pass referral code if exists
       })
 
       if (!result.success) {

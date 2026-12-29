@@ -40,7 +40,7 @@ export interface PaymentData {
   compensationClaimedAt?: string
   quantity: number
   durationDays?: number
-  referralCode?: string
+  completedAt?: string
   panelDetails?: {
     username: string
     password: string
@@ -66,7 +66,6 @@ export async function createPayment(data: {
   voucherCode?: string
   quantity: number
   durationDays?: number
-  referralCode?: string
 }) {
   try {
     const { planId, username, email, serverType, accessType, quantity = 1 } = data
@@ -208,7 +207,6 @@ export async function createPayment(data: {
       voucherCode: data.voucherCode,
       voucherDownloadUrl,
       quantity,
-      referralCode: data.referralCode,
       discountType,
       discountValue,
       discountAmount,
@@ -372,6 +370,7 @@ export async function updatePaymentStatus(
     const db = client.db(appConfig.mongodb.dbName)
 
     const updateData: Partial<PaymentData> = { status }
+    if (status === "completed") updateData.completedAt = new Date().toISOString()
     if (panelDetails) updateData.panelDetails = panelDetails
     if (extra?.panelUserId !== undefined) updateData.panelUserId = extra.panelUserId
     if (extra?.panelServerIds !== undefined) updateData.panelServerIds = extra.panelServerIds

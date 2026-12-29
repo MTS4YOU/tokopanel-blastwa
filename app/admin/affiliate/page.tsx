@@ -1,138 +1,152 @@
 import { redirect } from "next/navigation"
 import { cookies } from "next/headers"
-import { getCollections } from "@/lib/affiliate"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
+import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import AdminWithdrawQueue from "@/components/admin/withdraw-queue"
-import AffiliatesManage from "@/components/admin/affiliates-manage"
-import AffiliateCommissionSettings from "@/components/admin/affiliate-commission-settings"
-import AffiliateLevelsManager from "@/components/admin/affiliate-levels-manager"
+import AffiliatePartnerSetup from "@/components/admin/affiliate-partner-setup"
+import AffiliatePartnerSettings from "@/components/admin/affiliate-partner-settings"
 import { formatRupiah } from "@/lib/utils"
 import { verifyAdminAuthToken, ADMIN_AUTH_COOKIE } from "@/lib/admin-auth"
-import Link from "next/link"
+import { getPartnerAdminReports } from "@/lib/affiliate-partner"
 
 export const dynamic = "force-dynamic"
 
+function PeriodTable({ title, rows, currentKey, limit = 12 }: { title: string; rows: any[]; currentKey: string; limit?: number }) {
+  return (
+    <Card className="border-white/10 bg-slate-950/70">
+      <CardHeader>
+        <CardTitle>{title}</CardTitle>
+        <CardDescription>Rekap seluruh transaksi pembayaran yang berstatus selesai.</CardDescription>
+      </CardHeader>
+      <CardContent className="overflow-x-auto">
+        <Table>
+          <TableHeader><TableRow><TableHead>Periode</TableHead><TableHead>Jumlah transaksi</TableHead><TableHead className="text-right">Nominal</TableHead></TableRow></TableHeader>
+          <TableBody>
+            {rows.slice(0, limit).map((row) => (
+              <TableRow key={row._id} className={row._id === currentKey ? "bg-emerald-500/10" : ""}>
+                <TableCell>{row._id}</TableCell>
+                <TableCell>{row.count}</TableCell>
+                <TableCell className="text-right font-medium">{formatRupiah(row.amount)}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+        {rows.length === 0 && <p className="py-6 text-center text-sm text-slate-400">Belum ada transaksi.</p>}
+      </CardContent>
+    </Card>
+  )
+}
+
 export default async function AdminAffiliatesPage() {
   const cookieStore = await cookies()
-  const adminToken = cookieStore.get(ADMIN_AUTH_COOKIE)?.value
-  if (!verifyAdminAuthToken(adminToken)) {
-    redirect("/admin")
-  }
-
-  // fetch aggregate statistics for admin overview
-  let affiliateStats: Array<any> = []
-  try {
-    const { affiliateProfiles, affiliateTransactions } = await getCollections()
-    const affiliates = await affiliateProfiles.find({}).toArray()
-    const transactionStats = await affiliateTransactions
-      .aggregate([
-        { $group: { _id: "$affiliateId", transactionCount: { $sum: 1 }, totalCommission: { $sum: "$commission" } } },
-      ])
-      .toArray()
-
-    const statsMap = new Map(transactionStats.map((s) => [s._id, s]))
-
-    affiliateStats = affiliates
-      .map((a) => ({
-        userId: a.userId,
-        storeName: a.storeName,
-        email: a.email,
-        status: a.status,
-        createdAt: a.createdAt,
-        transactionCount: statsMap.get(a.userId)?.transactionCount ?? 0,
-        totalCommission: statsMap.get(a.userId)?.totalCommission ?? 0,
-      }))
-      .sort((a, b) => b.transactionCount - a.transactionCount)
-  } catch (e) {
-    console.error("Failed to load affiliate stats", e)
-  }
+  if (!verifyAdminAuthToken(cookieStore.get(ADMIN_AUTH_COOKIE)?.value)) redirect("/admin")
+  const report = await getPartnerAdminReports()
+  const today = new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "Asia/Jakarta",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date())
+  const currentMonth = today.slice(0, 7)
+  const dailySales = report.dailySales.find((row) => row._id === today) ?? { count: 0, amount: 0 }
+  const monthlySales = report.monthlySales.find((row) => row._id === currentMonth) ?? { count: 0, amount: 0 }
+  const dailyCommission = report.dailyCommissions.find((row) => row._id === today) ?? { count: 0, amount: 0 }
+  const monthlyCommission = report.monthlyCommissions.find((row) => row._id === currentMonth) ?? { count: 0, amount: 0 }
 
   return (
-    <div className="space-y-8 p-6 md:p-10">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <main className="space-y-8 p-6 md:p-10">
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-3xl font-semibold">Admin Panel Affiliate</h1>
-          <p className="text-sm text-muted-foreground">Kelola akun affiliate, cek status, dan proses penarikan secara manual.</p>
+          <h1 className="text-3xl font-semibold">Kontrol Affiliate Partner</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Rekap transaksi website, komisi tetap 40%, dan penarikan satu akun partner TokoPanel.</p>
         </div>
-        <div className="flex gap-2">
-          <Link 
-            href="/admin/vouchermts" 
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-slate-700 bg-slate-950/70 text-slate-300 hover:bg-slate-900 transition-colors hover:text-white"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            <span>Kembali ke Panel</span>
-          </Link>
-        </div>
-      </div>
+        <Link href="/admin/vouchermts" className="inline-flex items-center gap-2 rounded-lg border border-slate-700 px-4 py-2 text-slate-300 hover:bg-slate-900">
+          <ArrowLeft className="h-4 w-4" /> Kembali ke Panel
+        </Link>
+      </header>
 
-      <AffiliateCommissionSettings />
+      {!report.partner ? (
+        <AffiliatePartnerSetup />
+      ) : (
+        <Card className="border-white/10 bg-slate-950/70">
+          <CardHeader>
+            <CardTitle>Akun partner tunggal: TokoPanel</CardTitle>
+            <CardDescription>{report.partner.email} • komisi otomatis 40% • total transaksi komisi {report.partner.totalTransactions}</CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-4 sm:grid-cols-3">
+            <div className="rounded-lg bg-slate-900 p-4"><p className="text-sm text-muted-foreground">Saldo tersedia</p><p className="mt-1 text-xl font-semibold">{formatRupiah(report.partner.wallet?.balance ?? 0)}</p></div>
+            <div className="rounded-lg bg-slate-900 p-4"><p className="text-sm text-muted-foreground">Saldo dalam proses</p><p className="mt-1 text-xl font-semibold">{formatRupiah(report.partner.wallet?.pending ?? 0)}</p></div>
+            <div className="rounded-lg bg-slate-900 p-4"><p className="text-sm text-muted-foreground">Total komisi</p><p className="mt-1 text-xl font-semibold text-emerald-300">{formatRupiah(report.partner.totalCommission)}</p></div>
+          </CardContent>
+        </Card>
+      )}
 
-      <AffiliateLevelsManager />
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {[
+          ["Transaksi website hari ini", dailySales.count, formatRupiah(dailySales.amount)],
+          ["Transaksi website bulan ini", monthlySales.count, formatRupiah(monthlySales.amount)],
+          ["Komisi partner hari ini", dailyCommission.count, formatRupiah(dailyCommission.amount)],
+          ["Komisi partner bulan ini", monthlyCommission.count, formatRupiah(monthlyCommission.amount)],
+        ].map(([title, count, amount]) => (
+          <Card key={String(title)} className="border-white/10 bg-slate-950/70">
+            <CardHeader className="pb-2"><CardDescription>{title}</CardDescription><CardTitle>{amount}</CardTitle></CardHeader>
+            <CardContent className="text-sm text-muted-foreground">{count} transaksi</CardContent>
+          </Card>
+        ))}
+      </section>
 
+      <AffiliatePartnerSettings />
       <AdminWithdrawQueue />
 
-      <AffiliatesManage />
+      <section className="grid gap-6 xl:grid-cols-2">
+        <PeriodTable title="Rekap transaksi harian seluruh website" rows={report.dailySales} currentKey={today} limit={31} />
+        <PeriodTable title="Rekap transaksi bulanan seluruh website" rows={report.monthlySales} currentKey={currentMonth} />
+        <PeriodTable title="Rekap komisi harian partner" rows={report.dailyCommissions} currentKey={today} limit={31} />
+        <PeriodTable title="Rekap komisi bulanan partner" rows={report.monthlyCommissions} currentKey={currentMonth} />
+      </section>
 
-      <Card className="border border-white/10 bg-slate-950/70 shadow-lg backdrop-blur-xl">
-        <CardHeader>
-          <CardTitle className="text-white">📊 Statistik Transaksi Affiliate</CardTitle>
-          <CardDescription className="text-slate-400">Urutan affiliate berdasarkan jumlah transaksi (terbanyak ke tersedikit)</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="overflow-x-auto">
+      <section className="grid gap-6 xl:grid-cols-2">
+        <Card className="border-white/10 bg-slate-950/70">
+          <CardHeader><CardTitle>Riwayat transaksi website</CardTitle><CardDescription>30 pembayaran selesai terbaru.</CardDescription></CardHeader>
+          <CardContent className="overflow-x-auto">
             <Table>
-              <TableHeader>
-                <TableRow className="border-white/10 hover:bg-slate-900/50">
-                  <TableHead className="text-white">Ranking</TableHead>
-                  <TableHead className="text-white">Nama Toko</TableHead>
-                  <TableHead className="text-white">Email</TableHead>
-                  <TableHead className="text-white">Status</TableHead>
-                  <TableHead className="text-center text-white">📈 Transaksi</TableHead>
-                  <TableHead className="text-right text-white">💰 Total Komisi</TableHead>
-                </TableRow>
-              </TableHeader>
+              <TableHeader><TableRow><TableHead>Tanggal</TableHead><TableHead>Transaksi</TableHead><TableHead>Paket</TableHead><TableHead className="text-right">Nominal</TableHead></TableRow></TableHeader>
               <TableBody>
-                {affiliateStats.map((a, idx) => (
-                  <TableRow key={a.userId} className="border-white/10 hover:bg-slate-900/50">
-                    <TableCell className="font-bold text-emerald-400">#{idx + 1}</TableCell>
-                    <TableCell className="font-medium text-white">{a.storeName}</TableCell>
-                    <TableCell className="text-sm text-slate-300">{a.email}</TableCell>
-                    <TableCell>
-                      <span className={`inline-block rounded px-2 py-1 text-xs font-medium ${
-                        a.status === "active" ? "bg-emerald-500/20 text-emerald-300" :
-                        a.status === "pending" ? "bg-amber-500/20 text-amber-300" :
-                        "bg-rose-500/20 text-rose-300"
-                      }`}>
-                        {a.status}
-                      </span>
-                    </TableCell>
-                    <TableCell className="text-center">
-                      <span className="inline-block rounded-lg bg-blue-500/20 px-3 py-1 font-semibold text-blue-300">
-                        {a.transactionCount}
-                      </span>
-                    </TableCell>
-                    <TableCell className="text-right font-semibold text-emerald-400">{formatRupiah(a.totalCommission ?? 0)}</TableCell>
+                {report.recentSales.map((payment) => (
+                  <TableRow key={payment.transactionId}>
+                    <TableCell>{new Date(payment.completedAt || payment.createdAt).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })}</TableCell>
+                    <TableCell>{payment.transactionId}</TableCell>
+                    <TableCell>{payment.planId}</TableCell>
+                    <TableCell className="text-right">{formatRupiah(payment.amount ?? 0)}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>
             </Table>
-            {affiliateStats.length === 0 && (
-              <div className="py-8 text-center text-slate-400">
-                Belum ada data affiliate
-              </div>
-            )}
-          </div>
-        </CardContent>
-      </Card>
-    </div>
+            {report.recentSales.length === 0 && <p className="py-6 text-center text-sm text-slate-400">Belum ada transaksi.</p>}
+          </CardContent>
+        </Card>
+        <Card className="border-white/10 bg-slate-950/70">
+          <CardHeader><CardTitle>Riwayat komisi partner</CardTitle><CardDescription>Komisi yang sudah dikreditkan ke wallet partner.</CardDescription></CardHeader>
+          <CardContent className="overflow-x-auto">
+            <Table>
+              <TableHeader><TableRow><TableHead>Tanggal</TableHead><TableHead>Transaksi</TableHead><TableHead>Paket</TableHead><TableHead className="text-right">Komisi</TableHead></TableRow></TableHeader>
+              <TableBody>
+                {report.commissionHistory.map((transaction) => (
+                  <TableRow key={transaction._id.toString()}>
+                    <TableCell>{new Date(transaction.createdAt).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })}</TableCell>
+                    <TableCell>{transaction.transactionId}</TableCell>
+                    <TableCell>{transaction.planId}</TableCell>
+                    <TableCell className="text-right text-emerald-300">{formatRupiah(transaction.commission)}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+            {report.commissionHistory.length === 0 && <p className="py-6 text-center text-sm text-slate-400">Belum ada komisi partner.</p>}
+          </CardContent>
+        </Card>
+      </section>
+    </main>
   )
 }
