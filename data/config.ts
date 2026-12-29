@@ -41,7 +41,7 @@ export const appConfig = {
   whatsappGroupLink: "https://whatsapp.com/channel/0029VbBHzkt1t90Z4H55f638",
   LinkTutorial: "https://youtu.be/OYuigq0zpjc?si=E-EB-eq-e2dNNEcM", // link tutorial YouTube
   LinkWebsite: "https://www.tokopanel.store",
-  nameHost: "TokoPanel X MTS4YOU", // nama host 
+  nameHost: "TokoPanel X BlastCuan", // nama host 
   fee: 0.03, // 2%
   garansi: {
     warrantyDays: 30, // Limit hari
